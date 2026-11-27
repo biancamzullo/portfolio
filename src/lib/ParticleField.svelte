@@ -1,0 +1,74 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import {
+    createParticleScene,
+    type ParticleVariant,
+  } from "#lib/graphics/particle-scene.ts";
+  let {
+    paused = false,
+    variant = "knot",
+    fitSection = false,
+  }: {
+    paused?: boolean;
+    variant?: ParticleVariant;
+    fitSection?: boolean;
+  } = $props();
+  let canvas = $state<HTMLCanvasElement>();
+  let unavailable = $state(false);
+  let scene = $state<ReturnType<typeof createParticleScene>>();
+  onMount(() => {
+    if (!canvas) return;
+    scene = createParticleScene(
+      canvas,
+      () => variant,
+      () => paused,
+    );
+    unavailable = !scene;
+    return () => scene?.destroy();
+  });
+  $effect(() => {
+    void variant;
+    void paused;
+    scene?.redraw();
+  });
+</script>
+
+{#if unavailable}
+  <svg
+    class="particle-fallback"
+    viewBox="0 0 600 400"
+    fill="none"
+    aria-hidden="true"
+  >
+    {#each Array.from({ length: 55 }) as _, i}
+      <ellipse
+        cx="300"
+        cy="200"
+        rx={110 + i * 1.5}
+        ry={25 + i * 1.2}
+        transform={`rotate(${i * 3} 300 200)`}
+      />
+    {/each}
+  </svg>
+{:else}
+  <canvas
+    bind:this={canvas}
+    aria-hidden="true"
+    data-particle-variant={variant}
+    data-fill-section={fitSection || undefined}
+  ></canvas>
+{/if}
+
+<style>
+  canvas,
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .particle-fallback {
+    stroke: currentColor;
+    stroke-width: 0.55;
+    opacity: 0.55;
+  }
+</style>
