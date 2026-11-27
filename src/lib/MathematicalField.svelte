@@ -4,7 +4,9 @@
     const language = $locale;
     return (text: string) => translate(text, language);
   });
-  import { getContext, untrack } from "svelte";
+  import { getContext, onMount, untrack } from "svelte";
+  import { scheduleSceneStartup } from "#lib/graphics/scene-startup.ts";
+  import { canvasRatio } from "#lib/graphics/render-budget.ts";
   import {
     LOADING_CONTEXT,
     type IsIntroLoading,
@@ -15,9 +17,30 @@
   let { paused = false }: { paused?: boolean } = $props();
   let canvas: HTMLCanvasElement;
   let redraw = $state<(() => void) | undefined>();
+  let nearViewport = $state(false);
+  onMount(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          nearViewport = true;
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "160px" },
+    );
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  });
   $effect(() => {
-    if (isIntroLoading()) return;
-    return untrack(mountScene);
+    if (isIntroLoading() || !nearViewport) return;
+    let destroy: (() => void) | undefined;
+    const cancel = scheduleSceneStartup(() => {
+      destroy = untrack(mountScene);
+    });
+    return () => {
+      cancel();
+      destroy?.();
+    };
   });
   function mountScene() {
     const ctx = canvas.getContext("2d");
@@ -236,7 +259,12 @@
     const resize = new ResizeObserver(([entry]) => {
       width = entry.contentRect.width;
       height = entry.contentRect.height;
-      const ratio = Math.min(devicePixelRatio, 1.5);
+      const ratio = canvasRatio(
+        width,
+        height,
+        devicePixelRatio,
+        innerWidth <= 760,
+      );
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

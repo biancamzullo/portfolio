@@ -1,10 +1,23 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { getContext, onMount, untrack } from "svelte";
+  import {
+    LOADING_CONTEXT,
+    type IsIntroLoading,
+  } from "#lib/loading-context.ts";
+  const isIntroLoading =
+    getContext<IsIntroLoading>(LOADING_CONTEXT) ?? (() => false);
   let { text, glow = false }: { text: string; glow?: boolean } = $props();
   let element: HTMLSpanElement;
   let display = $state<string | null>(null);
   let ready = $state(false);
   let visible = $state(false);
+  let settled = $state(false);
+  let entered = $state(false);
+  let startAnimation = $state<() => void>();
+  $effect(() => {
+    const start = startAnimation;
+    if (entered && !isIntroLoading()) untrack(() => start?.());
+  });
   $effect(() => {
     // A language change must update the settled visual text as well as its label.
     const current = text;
@@ -13,12 +26,12 @@
   onMount(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: ReturnType<typeof setInterval> | undefined;
-    let started = false;
     const alphabet = "01/<>_+*{}";
     const settle = () => {
       clearInterval(timer);
       display = text;
       visible = true;
+      settled = true;
     };
     const animate = () => {
       if (motion.matches || element.closest(".motion-paused")) {
@@ -27,14 +40,19 @@
       }
       clearInterval(timer);
       visible = true;
-      let frame = 0;
+      settled = false;
+      const start = performance.now();
       timer = setInterval(() => {
-        if (element.closest(".motion-paused")) {
+        const elapsed = performance.now() - start;
+        if (
+          elapsed >= 690 ||
+          document.hidden ||
+          element.closest(".motion-paused")
+        ) {
           settle();
           return;
         }
-        frame++;
-        const resolved = (frame / 21) * (text.length + 5) - 3;
+        const resolved = (elapsed / 630) * (text.length + 5) - 3;
         display = [...text]
           .map((letter, i) =>
             letter === " "
@@ -44,15 +62,14 @@
                 : alphabet[Math.floor(Math.random() * alphabet.length)],
           )
           .join("");
-        if (frame >= 23) settle();
       }, 30);
     };
+    startAnimation = animate;
     ready = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !started) {
-          started = true;
-          animate();
+        if (entry.isIntersecting) {
+          entered = true;
           observer.unobserve(element);
         }
       },
@@ -78,6 +95,7 @@
   class="signal-text"
   class:signal-glow={glow}
   class:is-visible={visible}
+  class:is-settled={settled}
   data-ready={ready}
 >
   <span class="sr-only">{text}</span><span

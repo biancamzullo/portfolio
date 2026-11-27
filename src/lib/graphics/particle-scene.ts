@@ -1,3 +1,4 @@
+import { canvasRatio } from "./render-budget.ts";
 export type ParticleVariant =
   "knot" | "mobius" | "wave" | "filaments" | "binary" | "network" | "neural";
 export type ParticlePort = { x: number; y: number };
@@ -42,11 +43,11 @@ export function createParticleScene(
       ? 72
       : 112
     : compact
-      ? 152
+      ? 120
       : large
         ? 260
         : 162;
-  const rows = flowing ? 64 : compact ? 45 : large ? 82 : 52;
+  const rows = flowing ? 64 : compact ? 40 : large ? 82 : 52;
   const count = columns * rows;
   const seeds = new Float32Array(count * 3);
   const positions = new Float32Array(count * 3);
@@ -403,14 +404,27 @@ export function createParticleScene(
   }
 
   // Render the accepted web once, then reuse it across three optical depth planes.
-  const webLayer = document.createElement("canvas");
-  const webLayerContext = webLayer.getContext("2d");
-  const webDepthLayers = [0.13, 0.28].map((resolution) => {
-    const surface = document.createElement("canvas");
-    return { resolution, surface, context: surface.getContext("2d") };
-  });
+  let webLayer: HTMLCanvasElement | undefined;
+  let webLayerContext: CanvasRenderingContext2D | null = null;
+  const webDepthLayers: Array<{
+    resolution: number;
+    surface: HTMLCanvasElement;
+    context: CanvasRenderingContext2D | null;
+  }> = [];
   function drawNeuralNetwork(progress: number) {
     if (!ctx) return;
+    if (!webLayer) {
+      webLayer = document.createElement("canvas");
+      webLayerContext = webLayer.getContext("2d");
+      for (const resolution of [0.13, 0.28]) {
+        const surface = document.createElement("canvas");
+        webDepthLayers.push({
+          resolution,
+          surface,
+          context: surface.getContext("2d"),
+        });
+      }
+    }
     if (!webLayerContext) {
       drawNeuralWeb(progress, ctx);
       return;
@@ -881,11 +895,11 @@ export function createParticleScene(
   const resize = new ResizeObserver(([entry]) => {
     width = Math.max(1, entry.contentRect.width);
     height = Math.max(1, entry.contentRect.height);
-    ratio = Math.min(devicePixelRatio, 1.5);
+    ratio = canvasRatio(width, height, devicePixelRatio, compact);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw();
+    if (visible) draw();
   });
   const intersection = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -898,7 +912,9 @@ export function createParticleScene(
     pointer.targetX = clamp((event.clientX - box.left) / width - 0.5, -1, 1);
     pointer.targetY = clamp((event.clientY - box.top) / height - 0.5, -1, 1);
   };
-  const onMotion = () => draw();
+  const onMotion = () => {
+    if (visible) draw();
+  };
   resize.observe(canvas);
   intersection.observe(canvas);
 
@@ -906,12 +922,17 @@ export function createParticleScene(
   window.addEventListener("pointermove", move, { passive: true });
   frame = requestAnimationFrame(animate);
   return {
-    redraw: draw,
+    redraw: () => {
+      if (visible) draw();
+    },
     destroy() {
       ports.delete(canvas);
       cancelAnimationFrame(frame);
       resize.disconnect();
       intersection.disconnect();
+      if (webLayer) webLayer.width = webLayer.height = 0;
+      for (const layer of webDepthLayers)
+        layer.surface.width = layer.surface.height = 0;
 
       motion.removeEventListener("change", onMotion);
       window.removeEventListener("pointermove", move);

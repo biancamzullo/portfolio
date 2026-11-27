@@ -36,7 +36,7 @@ jobs:
         run: npm ci
       - name: Check Svelte and TypeScript
         run: npm run check
-      - name: Test loading progress
+      - name: Test animation lifecycle
         run: npm test
       - name: Build static site
         run: npm run build

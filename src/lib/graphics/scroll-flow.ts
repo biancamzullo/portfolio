@@ -1,4 +1,5 @@
 import { getParticlePorts } from "./particle-scene.ts";
+import { canvasRatio } from "./render-budget.ts";
 type Point = { x: number; y: number };
 type Zone = { left: number; right: number; top: number; bottom: number };
 const clamp = (n: number, a = 0, b = 1) => Math.max(a, Math.min(b, n));
@@ -223,10 +224,11 @@ export function createScrollFlow(
     last = now;
     if (!document.hidden && now - lastDraw >= 1000 / 30) {
       if (!isPaused() && !motion.matches) {
+        const wasActive = energy >= 0.012;
         time += delta;
         energy *= 0.953;
         velocity *= 0.9;
-        draw();
+        if (dirty || wasActive || energy >= 0.012) draw();
       } else if (dirty) draw();
       lastDraw = now;
     }
@@ -244,7 +246,7 @@ export function createScrollFlow(
   const resize = new ResizeObserver(([entry]) => {
     width = entry.contentRect.width;
     height = entry.contentRect.height;
-    const ratio = Math.min(devicePixelRatio, 1.5);
+    const ratio = canvasRatio(width, height, devicePixelRatio, width <= 760);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getContext, untrack } from "svelte";
+  import { scheduleSceneStartup } from "#lib/graphics/scene-startup.ts";
   import {
     LOADING_CONTEXT,
     type IsIntroLoading,
@@ -13,9 +14,15 @@
   $effect(() => {
     if (!canvas || isIntroLoading()) return;
     const target = canvas;
-    const instance = untrack(() => createScrollFlow(target, () => paused));
-    scene = instance;
-    return () => instance?.destroy();
+    let instance: ReturnType<typeof createScrollFlow>;
+    const cancel = scheduleSceneStartup(() => {
+      instance = untrack(() => createScrollFlow(target, () => paused));
+      scene = instance;
+    });
+    return () => {
+      cancel();
+      instance?.destroy();
+    };
   });
   $effect(() => {
     void paused;

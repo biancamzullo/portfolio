@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { getContext, untrack } from "svelte";
+  import { getContext, onMount, untrack } from "svelte";
+  import { scheduleSceneStartup } from "#lib/graphics/scene-startup.ts";
   import {
     LOADING_CONTEXT,
     type IsIntroLoading,
@@ -22,19 +23,40 @@
   let canvas = $state<HTMLCanvasElement>();
   let unavailable = $state(false);
   let scene = $state<ReturnType<typeof createParticleScene>>();
-  $effect(() => {
-    if (!canvas || isIntroLoading()) return;
-    const target = canvas;
-    const instance = untrack(() =>
-      createParticleScene(
-        target,
-        () => variant,
-        () => paused,
-      ),
+  let nearViewport = $state(false);
+  onMount(() => {
+    if (!canvas) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          nearViewport = true;
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "160px" },
     );
-    scene = instance;
-    unavailable = !instance;
-    return () => instance?.destroy();
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  });
+  $effect(() => {
+    if (!canvas || isIntroLoading() || !nearViewport) return;
+    const target = canvas;
+    let instance: ReturnType<typeof createParticleScene>;
+    const cancel = scheduleSceneStartup(() => {
+      instance = untrack(() =>
+        createParticleScene(
+          target,
+          () => variant,
+          () => paused,
+        ),
+      );
+      scene = instance;
+      unavailable = !instance;
+    });
+    return () => {
+      cancel();
+      instance?.destroy();
+    };
   });
   $effect(() => {
     void variant;
