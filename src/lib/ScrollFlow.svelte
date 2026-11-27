@@ -1,13 +1,21 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { getContext, untrack } from "svelte";
+  import {
+    LOADING_CONTEXT,
+    type IsIntroLoading,
+  } from "#lib/loading-context.ts";
+  const isIntroLoading =
+    getContext<IsIntroLoading>(LOADING_CONTEXT) ?? (() => false);
   import { createScrollFlow } from "#lib/graphics/scroll-flow.ts";
   let { paused = false }: { paused?: boolean } = $props();
   let canvas = $state<HTMLCanvasElement>();
   let scene = $state<ReturnType<typeof createScrollFlow>>();
-  onMount(() => {
-    if (!canvas) return;
-    scene = createScrollFlow(canvas, () => paused);
-    return () => scene?.destroy();
+  $effect(() => {
+    if (!canvas || isIntroLoading()) return;
+    const target = canvas;
+    const instance = untrack(() => createScrollFlow(target, () => paused));
+    scene = instance;
+    return () => instance?.destroy();
   });
   $effect(() => {
     void paused;

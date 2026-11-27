@@ -41,3 +41,5 @@ in particular, VAMO's private application code is not included or licensed here.
 
 The site uses a self-hosted Fira Code variable font provided by Google Fonts. That font remains under the SIL Open Font License 1.1;
 its copyright notice and full license are in `src/lib/assets/fonts/OFL.txt`.
+
+The dotted-zero variant changes only the default Unicode `0` mapping to Fira Code’s existing dotted-zero glyph. The original font is retained, the preparation script is included, and both font files remain under the same SIL Open Font License.

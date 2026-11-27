@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { getContext, untrack } from "svelte";
+  import {
+    LOADING_CONTEXT,
+    type IsIntroLoading,
+  } from "#lib/loading-context.ts";
+  const isIntroLoading =
+    getContext<IsIntroLoading>(LOADING_CONTEXT) ?? (() => false);
   import {
     createParticleScene,
     type ParticleVariant,
@@ -16,15 +22,19 @@
   let canvas = $state<HTMLCanvasElement>();
   let unavailable = $state(false);
   let scene = $state<ReturnType<typeof createParticleScene>>();
-  onMount(() => {
-    if (!canvas) return;
-    scene = createParticleScene(
-      canvas,
-      () => variant,
-      () => paused,
+  $effect(() => {
+    if (!canvas || isIntroLoading()) return;
+    const target = canvas;
+    const instance = untrack(() =>
+      createParticleScene(
+        target,
+        () => variant,
+        () => paused,
+      ),
     );
-    unavailable = !scene;
-    return () => scene?.destroy();
+    scene = instance;
+    unavailable = !instance;
+    return () => instance?.destroy();
   });
   $effect(() => {
     void variant;

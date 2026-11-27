@@ -4,12 +4,22 @@
     const language = $locale;
     return (text: string) => translate(text, language);
   });
-  import { onMount } from "svelte";
+  import { getContext, untrack } from "svelte";
+  import {
+    LOADING_CONTEXT,
+    type IsIntroLoading,
+  } from "#lib/loading-context.ts";
+  const isIntroLoading =
+    getContext<IsIntroLoading>(LOADING_CONTEXT) ?? (() => false);
   import { mathematics } from "#lib/mathematics.ts";
   let { paused = false }: { paused?: boolean } = $props();
   let canvas: HTMLCanvasElement;
   let redraw = $state<(() => void) | undefined>();
-  onMount(() => {
+  $effect(() => {
+    if (isIntroLoading()) return;
+    return untrack(mountScene);
+  });
+  function mountScene() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     let width = 1,
@@ -254,7 +264,7 @@
       motion.removeEventListener("change", draw);
       window.removeEventListener("scroll", scroll);
     };
-  });
+  }
   $effect(() => {
     void paused;
     void $locale;

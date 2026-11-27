@@ -1,13 +1,18 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, setContext } from "svelte";
+  import {
+    LOADING_CONTEXT,
+    type IsIntroLoading,
+  } from "#lib/loading-context.ts";
   import LoadingIntro from "#lib/LoadingIntro.svelte";
-  import siteFont from "#lib/assets/fonts/FiraCode-Variable.ttf?url";
+  import siteFont from "#lib/assets/fonts/FiraCode-Dotted-Variable.ttf?url";
   import "../app.css";
   import "../atmosphere.css";
   let { children } = $props();
   let loading = $state(true);
   let revealed = $state(false);
   let mounted = $state(false);
+  setContext<IsIntroLoading>(LOADING_CONTEXT, () => loading);
   onMount(() => {
     mounted = true;
   });

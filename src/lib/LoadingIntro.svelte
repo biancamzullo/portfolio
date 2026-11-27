@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { locale, translate } from "#lib/i18n.ts";
+  import { createLoadingProgress } from "#lib/loading-progress.ts";
 
   let {
     onreveal,
@@ -8,8 +9,9 @@
   }: { onreveal: () => void; oncomplete: () => void } = $props();
   let progress = $state(0);
   let exiting = $state(false);
+  let reducedMotion = $state(false);
   const count = $derived(Math.floor(progress).toString().padStart(2, "0"));
-  const phase = $derived(Math.floor(progress / 4));
+  const phase = $derived(reducedMotion ? 0 : Math.floor(progress / 4));
   const marks = Array.from({ length: 17 * 17 }, (_, index) => ({
     x: 10 + (index % 17) * 20,
     y: 10 + Math.floor(index / 17) * 20,
@@ -18,12 +20,14 @@
 
   onMount(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotion = motion.matches;
     let alive = true;
     let finishing = false;
     let ready = false;
     let frame = 0;
     let completionTimer: ReturnType<typeof setTimeout>;
     let holdTimer: ReturnType<typeof setTimeout>;
+    let safetyDeadline: ReturnType<typeof setTimeout> | undefined;
     document.documentElement.classList.add("intro-loading");
 
     const finish = () => {
@@ -46,22 +50,14 @@
         if (alive) ready = true;
       },
     );
-    const safetyDeadline = setTimeout(finish, 3200);
-    const start = performance.now();
+    const advance = createLoadingProgress();
     const animate = (now: number) => {
       if (!alive || finishing) return;
-      if (motion.matches) {
-        if (ready) finish();
-        else frame = requestAnimationFrame(animate);
-        return;
-      }
-      const elapsed = Math.min(1, (now - start) / 1800);
-      progress = Math.min(
-        ready ? 100 : 92,
-        100 * elapsed * elapsed * (3 - 2 * elapsed),
-      );
-      if (elapsed === 1 && ready) {
-        holdTimer = setTimeout(finish, 140);
+      safetyDeadline ??= setTimeout(finish, 3200);
+      const state = advance(now, ready, reducedMotion);
+      progress = state.progress;
+      if (state.complete) {
+        holdTimer = setTimeout(finish, 200);
       } else frame = requestAnimationFrame(animate);
     };
     frame = requestAnimationFrame(animate);
