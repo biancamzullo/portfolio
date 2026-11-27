@@ -38,3 +38,7 @@ Dependencies and externally served fonts retain their own licenses. Project and
 company names belong to their respective owners. Links to other repositories
 or websites do not place their code or content under this repository's license;
 in particular, VAMO's private application code is not included or licensed here.
+
+The loader uses a self-hosted Fira Code subset containing `/` and digits,
+provided by Google Fonts. That font remains under the SIL Open Font License 1.1;
+its copyright notice and full license are in `src/lib/assets/fonts/OFL.txt`.
