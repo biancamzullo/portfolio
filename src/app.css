@@ -1,9 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
+@font-face {
+  font-family: "Fira Code";
+  src: url("./lib/assets/fonts/FiraCode-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
 
 :root {
-  font-family: "Space Mono", monospace;
+  font-family: "Fira Code", monospace;
   font-synthesis: none;
-  --mono: "Space Mono", monospace;
+  --mono: "Fira Code", monospace;
   scroll-behavior: smooth;
   scroll-padding-top: 110px;
   color-scheme: dark;

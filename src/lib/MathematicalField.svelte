@@ -121,13 +121,13 @@
         ctx.translate(x, y);
         ctx.rotate(s.x * 0.12 + (progress - 0.5) * 0.035);
         const size = width < 500 ? Math.max(14, 16 * scale) : 15 * scale;
-        ctx.font = `${size}px "Space Mono",monospace`;
+        ctx.font = `${size}px "Fira Code",monospace`;
         ctx.shadowColor = `rgba(${color},.3)`;
         ctx.shadowBlur = s.depth > 0.72 ? 5 : 0;
         ctx.fillStyle = `rgba(${color},${alpha})`;
         ctx.fillText(s.formula.expression, 0, 0);
         ctx.shadowBlur = 0;
-        ctx.font = `${Math.max(width < 500 ? 12 : 8, size * 0.5)}px "Space Mono",monospace`;
+        ctx.font = `${Math.max(width < 500 ? 12 : 8, size * 0.5)}px "Fira Code",monospace`;
         ctx.fillStyle = `rgba(${color},${alpha * 0.8})`;
         ctx.fillText(t(s.formula.condition), 0, size * 1.25);
         ctx.restore();
@@ -146,7 +146,7 @@
         ? 1
         : Math.min(1, 0.5 + elapsed * 2, 0.5 + (formulaInterval - elapsed) * 2);
       let fontSize = width < 500 ? 20 : 25;
-      ctx.font = `${fontSize}px "Space Mono",monospace`;
+      ctx.font = `${fontSize}px "Fira Code",monospace`;
       const maxShift = Math.max(
         0,
         (width - ctx.measureText(focus.expression).width) / 2 - 22,
@@ -159,7 +159,7 @@
         1,
         (width - 24) / ctx.measureText(focus.expression).width,
       );
-      ctx.font = `${fontSize}px "Space Mono",monospace`;
+      ctx.font = `${fontSize}px "Fira Code",monospace`;
       ctx.shadowColor = `rgba(${color},.3)`;
       ctx.shadowBlur = 8;
       ctx.fillStyle = `rgba(${color},${0.88 * fade})`;
@@ -186,7 +186,7 @@
         ctx.fillText(focus.expression, foregroundX, foregroundY);
       }
       ctx.shadowBlur = 0;
-      ctx.font = `${width < 500 ? 14 : 12}px "Space Mono",monospace`;
+      ctx.font = `${width < 500 ? 14 : 12}px "Fira Code",monospace`;
       ctx.fillStyle = `rgba(210,228,247,${0.85 * fade})`;
       const availableWidth = Math.max(
         1,

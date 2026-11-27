@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { locale, translate } from "#lib/i18n.ts";
-  import loaderFont from "#lib/assets/fonts/FiraCode-Loader.ttf?url";
 
   let {
     onreveal,
@@ -79,16 +78,6 @@
   });
 </script>
 
-<svelte:head>
-  <link
-    rel="preload"
-    href={loaderFont}
-    as="font"
-    type="font/ttf"
-    crossorigin="anonymous"
-  />
-</svelte:head>
-
 <div class="loading-intro" class:exiting role="status">
   <span class="sr-only">{translate("Loading portfolio", $locale)}</span>
   <div class="loading-dial" aria-hidden="true">
@@ -124,13 +113,6 @@
 </div>
 
 <style>
-  @font-face {
-    font-family: "Fira Code";
-    src: url("./assets/fonts/FiraCode-Loader.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
   .loading-intro {
     position: fixed;
     inset: 0;

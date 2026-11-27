@@ -1317,3 +1317,20 @@ h3 {
     font-size: clamp(1.75rem, 7.9vw, 3.5rem);
   }
 }
+
+@media (max-width: 760px) {
+  .header-controls {
+    flex-shrink: 0;
+    gap: 10px;
+  }
+  .mobile-contact {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font: 700 0.875rem/1.5 var(--mono);
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+    color: var(--ink);
+    text-shadow: var(--glow);
+  }
+}

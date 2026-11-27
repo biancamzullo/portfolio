@@ -147,6 +147,14 @@
     {/each}
   </nav>
   <div class="header-controls">
+    <a
+      class="mobile-contact"
+      href="#contact"
+      aria-label={t("/contact")}
+      onclick={() => (menuOpen = false)}
+    >
+      <SignalText text={t("/contact")} glow />
+    </a>
     <button
       class="menu-button icon-button"
       onclick={() => (menuOpen = !menuOpen)}

@@ -750,7 +750,7 @@ export function createParticleScene(
             (x - 2) * cellWidth - offset + Math.sin(y * 0.2 + t * 0.2) * 3;
           const glyphY =
             (y - 2) * cellHeight + Math.sin(worldColumn * 0.09 + t * 0.16) * 4;
-          ctx.font = `${(phone ? 16 : 14) + seed * (phone ? 2 : 3)}px "Space Mono",monospace`;
+          ctx.font = `${(phone ? 16 : 14) + seed * (phone ? 2 : 3)}px "Fira Code",monospace`;
           ctx.fillStyle = `rgba(185,221,252,${(0.35 + seed * 0.4) * visibility * anchor.opacity})`;
           capturePort(glyphX, glyphY);
           ctx.fillText(

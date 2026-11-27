@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import LoadingIntro from "#lib/LoadingIntro.svelte";
+  import siteFont from "#lib/assets/fonts/FiraCode-Variable.ttf?url";
   import "../app.css";
   import "../atmosphere.css";
   let { children } = $props();
@@ -11,6 +12,16 @@
     mounted = true;
   });
 </script>
+
+<svelte:head>
+  <link
+    rel="preload"
+    href={siteFont}
+    as="font"
+    type="font/ttf"
+    crossorigin="anonymous"
+  />
+</svelte:head>
 
 {#if loading}
   <LoadingIntro
