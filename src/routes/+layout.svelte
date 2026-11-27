@@ -1,7 +1,50 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import LoadingIntro from "#lib/LoadingIntro.svelte";
   import "../app.css";
   import "../atmosphere.css";
   let { children } = $props();
+  let loading = $state(true);
+  let revealed = $state(false);
+  let mounted = $state(false);
+  onMount(() => {
+    mounted = true;
+  });
 </script>
 
-{@render children()}
+{#if loading}
+  <LoadingIntro
+    onreveal={() => (revealed = true)}
+    oncomplete={() => (loading = false)}
+  />
+{/if}
+<div
+  class="portfolio-shell"
+  class:is-pending={!revealed}
+  inert={mounted && loading}
+  aria-busy={mounted && loading}
+>
+  {@render children()}
+</div>
+
+<style>
+  :global(html.intro-loading) {
+    overflow: hidden;
+  }
+  .portfolio-shell {
+    opacity: 1;
+    transition: opacity 420ms ease;
+  }
+  .portfolio-shell.is-pending {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .portfolio-shell.is-pending :global(.signal-letter) {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .portfolio-shell {
+      transition: none;
+    }
+  }
+</style>

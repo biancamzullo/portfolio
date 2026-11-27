@@ -5,6 +5,7 @@ export const locale = writable<Locale>("en");
 
 // Hand-written translations preserve project facts and mathematical assumptions.
 export const spanish: Record<string, string> = {
+  "Loading portfolio": "Cargando portafolio",
   "Skip to content": "Saltar al contenido",
   "Bianca Zullo, back to top": "Bianca Zullo, volver al inicio",
   "Main navigation": "Navegación principal",
